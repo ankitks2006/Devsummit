@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>smart waste managment </title>
+<style>
+body{font-family:Arial;text-align:center;margin:40px}
+button{padding:10px 20px;margin:10px}
+video{width:300px}
+</style>
+</head>
+<body>
+<h1>Smart Waste Management</h1>
+<input type="file" id="upload">
+<button onclick="sendImage()">Upload & Predict</button>
+<h2>OR</h2>
+<video id="camera" autoplay></video>
+<br>
+<button onclick="capture()">Capture & Predict</button>
+<canvas id="canvas" style="display:none"></canvas>
+<h2 id="result"></h2>
+<script>
+navigator.mediaDevices.getUserMedia({video:true})
+.then(stream=>{document.getElementById("camera").srcObject=stream})
+
+function sendImage(){
+let file=document.getElementById("upload").files[0]
+let formData=new FormData()
+formData.append("file",file)
+fetch("/predict",{method:"POST",body:formData})
+.then(res=>res.json())
+.then(data=>{
+document.getElementById("result").innerHTML=
+"Disease: "+data.disease+
+"<br>Confidence: "+data.confidence+"%"+
+"<br>Remedy: "+data.remedy+
+"<br>Advice: "+data.advice
+})
+}
+
+function capture(){
+let video=document.getElementById("camera")
+let canvas=document.getElementById("canvas")
+canvas.width=video.videoWidth
+canvas.height=video.videoHeight
+let ctx=canvas.getContext("2d")
+ctx.drawImage(video,0,0)
+canvas.toBlob(blob=>{
+let formData=new FormData()
+formData.append("file",blob,"capture.jpg")
+fetch("/predict",{method:"POST",body:formData})
+.then(res=>res.json())
+.then(data=>{
+document.getElementById("result").innerHTML=
+"Disease: "+data.disease+
+"<br>Confidence: "+data.confidence+"%"+
+"<br>Remedy: "+data.remedy+
+"<br>Advice: "+data.advice
+})
+})
+}
+</script>
+</body>
+</html>
